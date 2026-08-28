@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostgreSQL Query Editor - Live Attendance System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --accent: #2563eb;
+            --dark: #0f172a;
+            --sidebar-bg: #1e293b;
+            --sidebar-text: #e2e8f0;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-500: #64748b;
+            --gray-700: #334155;
+            --success: #16a34a;
+            --success-light: #f0fdf4;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --warning: #d97706;
+            --radius: 10px;
+            --editor-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f8fafc;
+            color: var(--dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            background: #2563eb;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .brand-text h1 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 7px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .db-tag {
+            background: #1e3a8a;
+            color: #93c5fd;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* App Layout */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar - Tables & Schema */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #334155;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header button {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .sidebar-header button:hover {
+            color: white;
+        }
+
+        .table-list {
+            padding: 10px;
+            list-style: none;
+        }
+
+        .table-item {
+            margin-bottom: 6px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .table-title {
+            padding: 8px 12px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.15s ease;
+        }
+
+        .table-title:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #60a5fa;
+        }
+
+        .column-list {
+            display: none;
+            padding: 6px 12px 8px 24px;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+            color: #94a3b8;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .column-item {
+            padding: 3px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .col-type {
+            color: #64748b;
+        }
+
+        /* Quick Queries / Templates */
+        .templates-box {
+            padding: 12px;
+            border-top: 1px solid #334155;
+            margin-top: auto;
+        }
+
+        .templates-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .template-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-bottom: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .template-btn:hover {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        /* Main Content Area */
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Editor Toolbar */
+        .toolbar {
+            background: #ffffff;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .run-btn {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+        }
+
+        .run-btn:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+
+        .clear-btn {
+            background: white;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .clear-btn:hover {
+            background: var(--gray-100);
+        }
+
+        .query-status {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-500);
+        }
+
+        /* SQL Textarea */
+        .editor-pane {
+            height: 220px;
+            background: var(--editor-bg);
+            padding: 16px;
+            position: relative;
+            flex-shrink: 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .sql-textarea {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            color: #38bdf8;
+            border: none;
+            outline: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+        }
+
+        /* Results Pane */
+        .results-pane {
+            flex: 1;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .results-header {
+            padding: 10px 16px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-700);
+            flex-shrink: 0;
+        }
+
+        .results-table-container {
+            flex: 1;
+            overflow: auto;
+            position: relative;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .results-table th {
+            position: sticky;
+            top: 0;
+            background: #f1f5f9;
+            color: var(--dark);
+            font-weight: 700;
+            padding: 10px 14px;
+            border-bottom: 2px solid var(--gray-300);
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .results-table td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--gray-200);
+            color: var(--gray-700);
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .results-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .msg-box {
+            padding: 30px;
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 14px;
+        }
+
+        .msg-error {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+            padding: 16px;
+            margin: 16px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            text-align: left;
+        }
+
+        .msg-success-dmsg {
+            background: var(--success-light);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+            padding: 16px;
+            margin: 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-text">
+                <h1>PostgreSQL Query Editor</h1>
+                <p>Live Attendance System Database</p>
+            </div>
+        </div>
+        <div class="nav-links">
+            <span class="db-tag">attendance_db (localhost:5432)</span>
+            <a href="/attendance" class="nav-btn">📋 Attendance Dashboard</a>
+            <a href="/logout" class="nav-btn" style="background: rgba(220, 38, 38, 0.4); border: 1px solid rgba(239, 68, 68, 0.5);">🔒 Logout</a>
+        </div>
+    </header>
+
+    <div class="workspace">
+
+        <!-- Sidebar / Schema Explorer -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span>Database Tables</span>
+                <button onclick="loadSchema()" title="Refresh Schema">🔄</button>
+            </div>
+
+            <ul class="table-list" id="tablesList">
+                <li style="padding: 16px; text-align: center; color: #94a3b8; font-size: 12px;">Loading tables...</li>
+            </ul>
+
+            <div class="templates-box">
+                <div class="templates-title">Quick Templates</div>
+                <button class="template-btn" onclick="setQuery('SELECT * FROM students ORDER BY id;')">👥 View All Students</button>
+                <button class="template-btn" onclick="setQuery('SELECT * FROM subjects ORDER BY id;')">📚 View All Subjects</button>
+                <button class="template-btn" onclick="setQuery('SELECT * FROM lectures ORDER BY id;')">📖 View All Lectures</button>
+                <button class="template-btn" onclick="setQuery('SELECT a.id, s.roll_no, s.student_name, sub.subject_name, l.lecture_name, a.status, a.attendance_date, a.created_at FROM attendance a JOIN students s ON a.student_id = s.id JOIN subjects sub ON a.subject_id = sub.id JOIN lectures l ON a.lecture_id = l.id ORDER BY a.id DESC;')">📊 View Attendance Details</button>
+                <button class="template-btn" style="color: #f87171;" onclick="setQuery('TRUNCATE TABLE attendance, lectures, subjects, students RESTART IDENTITY CASCADE;')">⚠️ Truncate All Tables</button>
+            </div>
+        </aside>
+
+        <!-- Main Editor & Results -->
+        <main class="editor-container">
+
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div>
+                    <button class="run-btn" id="runBtn" onclick="runQuery()">
+                        <span>▶</span> Run Query (Ctrl+Enter)
+                    </button>
+                    <button class="clear-btn" onclick="clearQuery()">Clear</button>
+                </div>
+                <div class="query-status" id="queryStatus">Ready</div>
+            </div>
+
+            <!-- SQL Input Area -->
+            <div class="editor-pane">
+                <textarea id="sqlInput" class="sql-textarea" spellcheck="false" placeholder="-- Write SQL query here and click 'Run Query' or press Ctrl+Enter&#10;SELECT * FROM students ORDER BY id;"></textarea>
+            </div>
+
+            <!-- Results Pane -->
+            <div class="results-pane">
+                <div class="results-header">
+                    <span>Query Results</span>
+                    <span id="resultsCount" style="font-weight: 500; font-size: 12px; color: var(--gray-500);">0 rows returned</span>
+                </div>
+
+                <div class="results-table-container" id="resultsContainer">
+                    <div class="msg-box">
+                        <p>Write an SQL query above and click <strong>Run Query</strong> to execute.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        let schemaData = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadSchema();
+            // Default query
+            document.getElementById("sqlInput").value = "SELECT * FROM students ORDER BY id;";
+            runQuery();
+
+            // Keyboard shortcut Ctrl+Enter or Cmd+Enter to execute query
+            document.getElementById("sqlInput").addEventListener("keydown", (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    runQuery();
+                }
+            });
+        });
+
+        function setQuery(sql) {
+            document.getElementById("sqlInput").value = sql;
+            runQuery();
+        }
+
+        function clearQuery() {
+            document.getElementById("sqlInput").value = "";
+            document.getElementById("sqlInput").focus();
+        }
+
+        // Fetch database schema
+        async function loadSchema() {
+            const listEl = document.getElementById("tablesList");
+            listEl.innerHTML = '<li style="padding: 16px; text-align: center; color: #94a3b8; font-size: 12px;">Loading tables...</li>';
+
+            try {
+                const res = await fetch("/api/db-schema");
+                if (!res.ok) throw new Error("Could not fetch schema");
+                schemaData = await res.json();
+
+                listEl.innerHTML = "";
+                schemaData.forEach(t => {
+                    const li = document.createElement("li");
+                    li.className = "table-item";
+                    li.innerHTML = `
+                        <div class="table-title" onclick="toggleCols('${t.table_name}')">
+                            <span>📄 ${t.table_name}</span>
+                            <span style="font-size: 11px; color: #60a5fa; font-family: monospace;">(${t.row_count})</span>
+                        </div>
+                        <div class="column-list" id="cols_${t.table_name}">
+                            ${t.columns.map(c => `
+                                <div class="column-item">
+                                    <span>${c.column_name}</span>
+                                    <span class="col-type">${c.data_type}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    listEl.appendChild(li);
+                });
+            } catch (err) {
+                listEl.innerHTML = '<li style="padding: 16px; color: #f87171; font-size: 12px;">Failed to load schema</li>';
+            }
+        }
+
+        function toggleCols(tableName) {
+            const el = document.getElementById(`cols_${tableName}`);
+            if (el) {
+                el.style.display = el.style.display === "block" ? "none" : "block";
+            }
+        }
+
+        // Execute SQL Query
+        async function runQuery() {
+            const sql = document.getElementById("sqlInput").value.trim();
+            const statusEl = document.getElementById("queryStatus");
+            const countEl = document.getElementById("resultsCount");
+            const container = document.getElementById("resultsContainer");
+            const runBtn = document.getElementById("runBtn");
+
+            if (!sql) {
+                container.innerHTML = '<div class="msg-box">Please enter an SQL query to execute.</div>';
+                return;
+            }
+
+            statusEl.textContent = "Executing...";
+            runBtn.disabled = true;
+            const startTime = performance.now();
+
+            try {
+                const res = await fetch("/api/run-query", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: sql })
+                });
+
+                const data = await res.json();
+                const duration = ((performance.now() - startTime) / 1000).toFixed(3);
+
+                if (!res.ok || !data.success) {
+                    statusEl.innerHTML = `<span style="color: var(--danger);">Error (${duration}s)</span>`;
+                    countEl.textContent = "0 rows";
+                    container.innerHTML = `
+                        <div class="msg-error">
+                            <strong>SQL Error:</strong>\n${escapeHtml(data.error || 'Execution failed')}
+                        </div>
+                    `;
+                    return;
+                }
+
+                statusEl.innerHTML = `<span style="color: var(--success);">Success (${duration}s)</span>`;
+
+                if (data.type === "select") {
+                    countEl.textContent = `${data.rows.length} rows returned`;
+
+                    if (data.rows.length === 0) {
+                        container.innerHTML = '<div class="msg-box">Query executed successfully. (0 rows returned)</div>';
+                        return;
+                    }
+
+                    // Render table
+                    let html = '<table class="results-table"><thead><tr>';
+                    data.columns.forEach(col => {
+                        html += `<th>${escapeHtml(col)}</th>`;
+                    });
+                    html += '</tr></thead><tbody>';
+
+                    data.rows.forEach(row => {
+                        html += '<tr>';
+                        data.columns.forEach(col => {
+                            const val = row[col];
+                            html += `<td>${val === null ? '<span style="color: #94a3b8; font-style: italic;">NULL</span>' : escapeHtml(String(val))}</td>`;
+                        });
+                        html += '</tr>';
+                    });
+                    html += '</tbody></table>';
+
+                    container.innerHTML = html;
+                } else {
+                    countEl.textContent = `${data.rowcount || 0} rows affected`;
+                    container.innerHTML = `
+                        <div class="msg-success-dmsg">
+                            ✅ Command executed successfully. Rows affected: ${data.rowcount || 0}
+                        </div>
+                    `;
+                    // Refresh sidebar table counts if DDL/DML
+                    loadSchema();
+                }
+
+            } catch (err) {
+                statusEl.innerHTML = '<span style="color: var(--danger);">Network error</span>';
+                container.innerHTML = `<div class="msg-error">${escapeHtml(err.message)}</div>`;
+            } finally {
+                runBtn.disabled = false;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return str;
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

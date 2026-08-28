@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absentees Attendance & WhatsApp Bot - Live Attendance System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-border: #bfdbfe;
+            --accent: #2563eb;
+            --dark: #0f172a;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-500: #64748b;
+            --gray-700: #334155;
+            --success: #16a34a;
+            --success-light: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --danger-border: #fecaca;
+            --warning: #d97706;
+            --warning-light: #fffbeb;
+            --whatsapp-green: #25d366;
+            --whatsapp-dark: #128c7e;
+            --radius: 12px;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
+            color: white;
+            padding: 18px 0;
+            box-shadow: 0 4px 20px rgba(30, 58, 138, 0.25);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            backdrop-filter: blur(4px);
+        }
+
+        .brand-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: #bfdbfe;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .status-badge {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #34d399;
+            box-shadow: 0 0 8px #34d399;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 28px auto 60px;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        /* Alerts */
+        .alert-box {
+            display: none;
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideDown 0.25s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-box.success {
+            background-color: var(--success-light);
+            border: 1px solid var(--success-border);
+            color: #15803d;
+        }
+
+        .alert-box.danger {
+            background-color: var(--danger-light);
+            border: 1px solid var(--danger-border);
+            color: #b91c1c;
+        }
+
+        .alert-box.warning {
+            background-color: var(--warning-light);
+            border: 1px solid #fde68a;
+            color: #b45309;
+        }
+
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: #ffffff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+        }
+
+        .card-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 22px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-700);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--dark);
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .auto-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            border: 1px solid var(--primary-border);
+        }
+
+        .datetime-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .lecture-stat-box {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 6px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Absentees Input Terminal */
+        .absent-terminal {
+            background: linear-gradient(135deg, #1e1e2e 0%, #2a2b3d 100%);
+            border-radius: 12px;
+            padding: 24px;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.15);
+            border: 1px solid #3f3f5a;
+        }
+
+        .terminal-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #f87171;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .absent-input {
+            flex: 1;
+            padding: 14px 18px;
+            font-size: 20px;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid #ef4444;
+            color: #ffffff;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .absent-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #f87171;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+        }
+
+        .absent-input::placeholder {
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .add-absent-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .add-absent-btn:hover {
+            background: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .terminal-hint {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        /* Absent Tags */
+        .tags-section {
+            margin-top: 18px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+        }
+
+        .tags-header {
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .absent-tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 36px;
+            align-items: center;
+        }
+
+        .absent-tag {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: popIn 0.2s ease;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .absent-tag button {
+            background: rgba(0, 0, 0, 0.2);
+            border: none;
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            line-height: 1;
+            transition: background 0.15s;
+        }
+
+        .absent-tag button:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .empty-tag-msg {
+            color: #94a3b8;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        /* Summary & 1-Click Database Submission */
+        .summary-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box.enrolled {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            color: var(--dark);
+        }
+
+        .stat-box.absent-stat {
+            background: var(--danger-light);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+        }
+
+        .stat-box.present-stat {
+            background: var(--success-light);
+            border: 1px solid var(--success-border);
+            color: #15803d;
+        }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-lbl {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .submit-all-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .submit-all-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.45);
+        }
+
+        .submit-all-btn:disabled {
+            background: var(--gray-300);
+            color: var(--gray-500);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* WhatsApp Absentee Alerts Panel */
+        .whatsapp-panel {
+            display: none;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 2px solid var(--whatsapp-green);
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.15);
+            animation: slideDown 0.3s ease;
+        }
+
+        .wa-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .wa-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #075e54;
+        }
+
+        .wa-send-all-btn {
+            background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+
+        .wa-send-all-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(37, 211, 102, 0.4);
+        }
+
+        .wa-students-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .wa-item {
+            background: #f8fafc;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wa-student-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .wa-btn-single {
+            background: #25d366;
+            color: white;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s;
+        }
+
+        .wa-btn-single:hover {
+            background: #128c7e;
+        }
+
+        .wa-msg-preview {
+            background: #e7f8ee;
+            border-left: 4px solid var(--whatsapp-green);
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #064e3b;
+            font-family: 'Fira Code', monospace;
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        /* Practical Section Styles */
+        .practical-card {
+            background: #ffffff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 24px;
+        }
+
+        .practical-header {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .practical-header h3 {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add-practical {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-add-practical:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .practical-form-container {
+            display: none;
+            padding: 18px 20px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            animation: slideDown 0.2s ease;
+        }
+
+        .practical-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px 20px;
+            max-height: 480px;
+            overflow-y: auto;
+        }
+
+        .practical-item {
+            background: #f8fafc;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 14px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .practical-item:hover {
+            border-color: var(--accent);
+        }
+
+        .practical-item-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .practical-time-tag {
+            font-size: 11px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .practical-item-desc {
+            font-size: 13px;
+            color: var(--gray-700);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .code-container {
+            position: relative;
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-top: 8px;
+        }
+
+        .code-container pre {
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: #38bdf8;
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .copy-code-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .no-practicals {
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 13px;
+            padding: 24px 0;
+            font-style: italic;
+        }
+
+        /* Result Attendance Preview Table */
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .preview-table th {
+            background: var(--gray-50);
+            color: var(--gray-700);
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--gray-200);
+            text-align: left;
+        }
+
+        .preview-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-pill.Present {
+            background: var(--success-light);
+            color: #15803d;
+            border: 1px solid var(--success-border);
+        }
+
+        .status-pill.Absent {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: var(--gray-500);
+            border-top: 1px solid var(--gray-200);
+            background: #ffffff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <div class="brand-icon">⚡</div>
+                <div class="brand-text">
+                    <h1>Smart Student Attendance System</h1>
+                    <p>Enter absent_students &bull; Auto Present &bull; WhatsApp Parent Alert Bot</p>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <div id="teacherProfileBadge"
+                    style="display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.18); padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">
+                    <span>👨‍🏫</span>
+                    <span id="navTeacherName">Teacher</span>
+                </div>
+                <a href="/query-editor" class="nav-btn">
+                    <span>⚡</span> SQL Editor
+                </a>
+                <a href="/logout" class="nav-btn"
+                    style="background: rgba(220, 38, 38, 0.35); border-color: rgba(239, 68, 68, 0.5);"
+                    title="Sign out of teacher portal">
+                    <span>🔒</span> Logout
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+
+        <!-- Global Alert Box -->
+        <div id="alertBox" class="alert-box" role="alert">
+            <div class="alert-content">
+                <span id="alertIcon" style="font-size: 18px;">✅</span>
+                <span id="alertMessage">Alert message</span>
+            </div>
+            <button type="button" class="alert-close" onclick="hideAlert()">&times;</button>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- LEFT COLUMN: Separate Standalone Boxes -->
+            <div>
+
+                <!-- BOX 1: Standalone Theory Lecture Session Card -->
+                <div class="card" id="lectureCard" style="border: 2px solid var(--primary); margin-bottom: 20px;">
+                    <div class="card-header"
+                        style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: white;">
+                        <h2 style="color: white;"><span>📖</span> Theory Lecture Session</h2>
+                        <span class="auto-badge" id="lectureActiveBadge"
+                            style="background: #ffffff; color: var(--primary); font-weight: 700;">Active Mode</span>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Subject Dropdown -->
+                        <div class="form-group">
+                            <label for="subjectSelect">
+                                <span>Subject</span>
+                                <span class="auto-badge" id="subjectStats">Select Subject</span>
+                            </label>
+                            <select id="subjectSelect" class="form-control" onchange="handleSubjectChange()">
+                                <option value="">-- Loading Subjects... --</option>
+                            </select>
+                        </div>
+
+                        <!-- Lecture Dropdown -->
+                        <div class="form-group">
+                            <label for="lectureSelect">
+                                <span>Lecture Topic</span>
+                                <span class="auto-badge" id="lectureAutoTag">Auto Recommended</span>
+                            </label>
+                            <select id="lectureSelect" class="form-control" onchange="handleLectureChange()">
+                                <option value="">-- Select Subject First --</option>
+                            </select>
+                        </div>
+
+                        <!-- Teacher / Faculty Name -->
+                        <div class="form-group">
+                            <label for="teacherNameInput">
+                                <span>Faculty / Teacher Name</span>
+                                <span class="auto-badge">Assigned</span>
+                            </label>
+                            <input type="text" id="teacherNameInput" class="form-control"
+                                placeholder="e.g. Prof. Godase" value="Prof. Godase">
+                        </div>
+
+                        <div class="lecture-stat-box" id="lectureSummaryBox">
+                            <span>Conducted Lectures: <strong id="conductedCount">0</strong></span>
+                            <span>Total in Course: <strong id="totalLecCount">0</strong></span>
+                        </div>
+
+                        <button type="button" class="form-control" id="btnSelectLectureMode"
+                            style="margin-top: 12px; font-weight: 700; background: var(--primary-light); color: var(--primary); border: 1.5px solid var(--primary); cursor: pointer;"
+                            onclick="activateSessionMode('Lecture')">
+                            ✔ Set Active for Lecture Attendance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BOX 2: Standalone Practical Lab Session Card -->
+                <div class="card" id="practicalCard"
+                    style="border: 2px solid var(--whatsapp-green); margin-bottom: 20px;">
+                    <div class="card-header"
+                        style="background: linear-gradient(135deg, #065f46 0%, #059669 100%); color: white;">
+                        <h2 style="color: white;"><span>🔬</span> Practical Lab Session</h2>
+                        <span class="auto-badge" id="practicalActiveBadge"
+                            style="background: rgba(255, 255, 255, 0.2); color: white;">Standby</span>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Practical Subject Dropdown -->
+                        <div class="form-group">
+                            <label for="practicalSubjectSelect">
+                                <span>Subject</span>
+                                <span class="auto-badge" id="practicalSubjectStats">Select Subject</span>
+                            </label>
+                            <select id="practicalSubjectSelect" class="form-control"
+                                onchange="handlePracticalSubjectChange()">
+                                <option value="">-- Loading Subjects... --</option>
+                            </select>
+                        </div>
+
+                        <!-- Practical Lab Experiment Dropdown -->
+                        <div class="form-group">
+                            <label for="practicalSelect">
+                                <span>Practical Lab Experiment</span>
+                                <span class="auto-badge" id="practicalAutoTag">Auto Recommended</span>
+                            </label>
+                            <select id="practicalSelect" class="form-control" onchange="handlePracticalChange()">
+                                <option value="">-- Select Subject First --</option>
+                            </select>
+                        </div>
+
+                        <!-- Practical Faculty Name & Lab Batch -->
+                        <div class="datetime-row">
+                            <div class="form-group">
+                                <label for="practicalTeacherNameInput">
+                                    <span>Faculty / Teacher Name</span>
+                                    <span class="auto-badge">Lab Faculty</span>
+                                </label>
+                                <input type="text" id="practicalTeacherNameInput" class="form-control"
+                                    placeholder="e.g. Prof. Godase" value="Prof. Godase">
+                            </div>
+                            <div class="form-group">
+                                <label for="batchSelect">
+                                    <span>Practical Batch</span>
+                                    <span class="auto-badge">Lab Batch</span>
+                                </label>
+                                <select id="batchSelect" class="form-control">
+                                    <option value="A1">Batch A1 (Roll 1-23)</option>
+                                    <option value="A2">Batch A2 (Roll 24-46)</option>
+                                    <option value="A3">Batch A3 (Roll 47-68)</option>
+                                    <option value="All Batches">All Batches</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="lecture-stat-box" id="practicalSummaryBox"
+                            style="background: #f0fdf4; border-color: #bbf7d0;">
+                            <span>Conducted Practicals: <strong id="practicalConductedCount"
+                                    style="color: #15803d;">0</strong></span>
+                            <span>Total Practicals: <strong id="practicalTotalCount"
+                                    style="color: #15803d;">0</strong></span>
+                        </div>
+
+                        <button type="button" class="form-control" id="btnSelectPracticalMode"
+                            style="margin-top: 12px; font-weight: 700; background: #ffffff; color: #065f46; border: 1.5px solid #059669; cursor: pointer;"
+                            onclick="activateSessionMode('Practical')">
+                            🔬 Set Active for Practical Attendance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Date & Live Clock Global Box -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-body" style="padding: 16px;">
+                        <div class="datetime-row">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="attendanceDate">
+                                    <span>Attendance Date</span>
+                                    <span class="auto-badge">Auto (Today)</span>
+                                </label>
+                                <input type="date" id="attendanceDate" class="form-control"
+                                    onchange="loadSessionAttendance()">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="liveTime">
+                                    <span>Current Live Time</span>
+                                    <span class="auto-badge">Live Clock</span>
+                                </label>
+                                <input type="text" id="liveTime" class="form-control" readonly
+                                    style="font-family: 'Fira Code', monospace; font-weight: 600; background: var(--gray-50);">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practical Section Card (Linked to Selected Lecture) -->
+                <div class="practical-card" id="practicalSection">
+                    <div class="practical-header">
+                        <h3><span>🔬</span> Practical Section</h3>
+                        <button type="button" class="btn-add-practical" onclick="togglePracticalForm()">
+                            <span>+ Add Practical</span>
+                        </button>
+                    </div>
+
+                    <!-- Inline Add Practical Form -->
+                    <div class="practical-form-container" id="practicalFormContainer">
+                        <form id="addPracticalForm" onsubmit="submitPractical(event)">
+                            <div class="form-group">
+                                <label for="practicalTitle">Practical Title</label>
+                                <input type="text" id="practicalTitle" class="form-control"
+                                    placeholder="e.g. Lab 1: Rectifier Circuit Analysis" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="practicalDesc">Description / Objective</label>
+                                <textarea id="practicalDesc" class="form-control" rows="2"
+                                    placeholder="Brief explanation of the experiment..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="practicalCode">Code Snippet / Commands (Optional)</label>
+                                <textarea id="practicalCode" class="form-control" rows="3"
+                                    style="font-family: 'Fira Code', monospace; font-size: 12px; background: #0f172a; color: #38bdf8;"
+                                    placeholder="# Enter code snippet or simulation commands here..."></textarea>
+                            </div>
+                            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
+                                <button type="button" class="form-control"
+                                    style="width: auto; padding: 8px 14px; cursor: pointer;"
+                                    onclick="togglePracticalForm()">Cancel</button>
+                                <button type="submit" id="savePracticalBtn" class="btn-add-practical"
+                                    style="padding: 8px 16px;">💾 Save Practical</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Practical Sessions List -->
+                    <div class="practical-list" id="practicalList">
+                        <div class="no-practicals">Select a lecture to view linked practical exercises.</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Absentees Entry, Summary & WhatsApp Bot Panel -->
+            <div>
+
+                <!-- Absentees Terminal Card -->
+                <div class="absent-terminal">
+                    <div class="terminal-label">
+                        <span>🚫 Enter Absent Roll Numbers</span>
+                        <span>Press Enter to Add</span>
+                    </div>
+
+                    <form onsubmit="handleAddAbsent(event)" class="input-wrapper">
+                        <input type="text" id="absentInput" class="absent-input"
+                            placeholder="e.g. 3, 5, 8 or type single roll no" autocomplete="off" autofocus>
+                        <button type="submit" class="add-absent-btn">
+                            <span>+ Add Absent</span>
+                        </button>
+                    </form>
+
+                    <div class="terminal-hint">
+                        <span>💡 Enter only the <strong>Absent student roll numbers</strong> (e.g. <code>3, 6</code>).
+                            When submitted, everyone else is automatically marked <strong>Present</strong> and WhatsApp
+                            alerts can be sent to absent parents!</span>
+                    </div>
+
+                    <!-- Tags of Absent Students -->
+                    <div class="tags-section">
+                        <div class="tags-header">
+                            <span>Marked as Absent:</span>
+                            <span id="absentTagCount">0 absent</span>
+                        </div>
+                        <div class="absent-tags-list" id="absentTagsContainer">
+                            <span class="empty-tag-msg">No absent roll numbers added yet. (All students will be marked
+                                Present)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary & 1-Click Database Submission -->
+                <div class="summary-card">
+                    <div class="stats-grid">
+                        <div class="stat-box enrolled">
+                            <span class="stat-num" id="statEnrolled">68</span>
+                            <span class="stat-lbl">Total Enrolled</span>
+                        </div>
+                        <div class="stat-box absent-stat">
+                            <span class="stat-num" id="statAbsentCount">0</span>
+                            <span class="stat-lbl">Marked Absent</span>
+                        </div>
+                        <div class="stat-box present-stat">
+                            <span class="stat-num" id="statPresentCount">68</span>
+                            <span class="stat-lbl">Auto Present</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="submit-all-btn" id="submitBtn" onclick="submitAttendance()">
+                        <span>💾 Submit Attendance to PostgreSQL</span>
+                    </button>
+                </div>
+
+                <!-- WhatsApp Absentee Alerts Bot Card -->
+                <div class="whatsapp-panel" id="whatsappPanel">
+                    <div class="wa-header">
+                        <div class="wa-title">
+                            <span>📲</span>
+                            <span>WhatsApp Parent Alert Bot</span>
+                        </div>
+                        <button type="button" class="wa-send-all-btn" onclick="sendAllWhatsAppAlerts()">
+                            <span>🚀 Send All WhatsApp Alerts</span>
+                        </button>
+                    </div>
+
+                    <div class="wa-students-list" id="waStudentsList">
+                        <!-- Loaded dynamically -->
+                    </div>
+
+                    <div class="wa-msg-preview">
+                        <strong>WhatsApp Message Format:</strong>
+                        <div id="waPreviewText" style="margin-top: 4px;">
+                            🚨 *ATTENDANCE ALERT - ABSENT NOTIFICATION*
+                            Dear Parent, your ward *[Student Name]* (Roll: *[Roll]*), was marked *ABSENT* for
+                            *[Subject]* (*[Lecture]*) on *[Date]* at *[Time]*.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Low Attendance Defaulter Warning Card (< 75%) -->
+                <div class="card" style="border: 2px solid #ef4444; margin-bottom: 20px; background: #fff5f5;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%); color: white;">
+                        <h2 style="color: white;"><span>📧</span> Monthly Defaulter Warning (&lt; 75%)</h2>
+                        <span class="auto-badge" style="background: #ffffff; color: #dc2626; font-weight: 700;">Nodemailer Gmail SMTP</span>
+                    </div>
+                    <div class="card-body">
+                        <p style="font-size: 13px; color: #7f1d1d; margin-bottom: 12px; line-height: 1.4;">
+                            Identifies students whose monthly attendance in any subject is below <strong>75%</strong> and automatically dispatches official warning emails to their registered addresses via Nodemailer.
+                        </p>
+                        
+                        <div class="datetime-row" style="margin-bottom: 12px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="defaulterMonth">Select Month</label>
+                                <select id="defaulterMonth" class="form-control">
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8" selected>August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="defaulterYear">Select Year</label>
+                                <input type="number" id="defaulterYear" class="form-control" value="2026">
+                            </div>
+                        </div>
+
+                        <button type="button" class="form-control" id="btnNotifyDefaulters" style="font-weight: 700; background: #dc2626; color: #ffffff; border: none; padding: 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="notifyDefaulters()">
+                            <span>🚨 Dispatch Low Attendance Warnings (< 75%)</span>
+                        </button>
+
+                        <!-- Defaulters Results Box -->
+                        <div id="defaultersResultsBox" style="display: none; margin-top: 14px; padding: 12px; background: #ffffff; border: 1px solid #fca5a5; border-radius: 6px;">
+                            <div style="font-weight: 700; color: #991b1b; font-size: 13px; margin-bottom: 6px;" id="defaultersSummaryText"></div>
+                            <div id="defaultersListContainer" style="max-height: 180px; overflow-y: auto; font-size: 12px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Attendance Breakdown / Records Table -->
+                <div class="card" id="recordsCard">
+                    <div class="card-header">
+                        <h2><span>📊</span> Session Attendance Breakdown</h2>
+                        <span class="auto-badge" id="sessionStatusBadge">Ready</span>
+                    </div>
+                    <div class="card-body" style="padding: 0; max-height: 380px; overflow-y: auto;">
+                        <table class="preview-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Parent Contact</th>
+                                    <th style="text-align: center; width: 120px;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="previewTableBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--gray-500); padding: 24px;">
+                                        Enter absent roll numbers and click <strong>Submit Attendance</strong> to save
+                                        in database.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Live Attendance System &bull; WhatsApp Parent Alert Bot &bull; Port 5001</p>
+    </footer>
+
+    <!-- Frontend Logic -->
+    <script>
+        let currentSessionType = "Lecture";
+        let currentAlerts = [];
+        let allStudents = [];
+        let absentRollNumbers = new Set();
+        let subjectFacultyMap = {
+            "BEV": "Prof. Godase",
+            "IDT": "Prof. Kadam",
+            "NT": "Prof. Rajkumari",
+            "CPP": "Prof. Pawar",
+            "FPP": "Prof. Shivbhakti",
+            "DS": "Prof. Salger",
+            "DSUC": "Prof. Pawar",
+            "DT": "Prof. Shivbhakti",
+            "UHV": "Prof. Salger"
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadTeacherProfile();
+            initDateTime();
+            loadStudents();
+            loadSubjects();
+
+            document.getElementById("absentInput").focus();
+        });
+
+        // Activate standalone session mode (Lecture vs. Practical)
+        function activateSessionMode(type) {
+            currentSessionType = type;
+            const lecCard = document.getElementById("lectureCard");
+            const pracCard = document.getElementById("practicalCard");
+            const lecBadge = document.getElementById("lectureActiveBadge");
+            const pracBadge = document.getElementById("practicalActiveBadge");
+            const btnLec = document.getElementById("btnSelectLectureMode");
+            const btnPrac = document.getElementById("btnSelectPracticalMode");
+
+            if (type === "Practical") {
+                // Practical is Active
+                pracCard.style.borderColor = "var(--whatsapp-green)";
+                pracCard.style.boxShadow = "0 8px 24px rgba(16, 185, 129, 0.2)";
+                pracBadge.textContent = "✔ Active for Attendance";
+                pracBadge.style.background = "#ffffff";
+                pracBadge.style.color = "#065f46";
+                pracBadge.style.fontWeight = "700";
+                btnPrac.style.background = "var(--whatsapp-green)";
+                btnPrac.style.color = "#ffffff";
+                btnPrac.innerHTML = "✔ Active for Practical Attendance";
+
+                // Lecture on Standby
+                lecCard.style.borderColor = "var(--gray-200)";
+                lecCard.style.boxShadow = "none";
+                lecBadge.textContent = "Standby";
+                lecBadge.style.background = "rgba(255, 255, 255, 0.2)";
+                lecBadge.style.color = "#ffffff";
+                btnLec.style.background = "#ffffff";
+                btnLec.style.color = "var(--gray-700)";
+                btnLec.style.borderColor = "var(--gray-300)";
+                btnLec.innerHTML = "📖 Switch to Lecture Attendance";
+
+                const pracId = document.getElementById("practicalSelect").value;
+                loadPracticals(pracId || 1);
+            } else {
+                // Lecture is Active
+                lecCard.style.borderColor = "var(--primary)";
+                lecCard.style.boxShadow = "0 8px 24px rgba(37, 99, 235, 0.2)";
+                lecBadge.textContent = "✔ Active for Attendance";
+                lecBadge.style.background = "#ffffff";
+                lecBadge.style.color = "var(--primary)";
+                lecBadge.style.fontWeight = "700";
+                btnLec.style.background = "var(--primary-light)";
+                btnLec.style.color = "var(--primary)";
+                btnLec.style.borderColor = "var(--primary)";
+                btnLec.innerHTML = "✔ Active for Lecture Attendance";
+
+                // Practical on Standby
+                pracCard.style.borderColor = "var(--gray-200)";
+                pracCard.style.boxShadow = "none";
+                pracBadge.textContent = "Standby";
+                pracBadge.style.background = "rgba(255, 255, 255, 0.2)";
+                pracBadge.style.color = "#ffffff";
+                btnPrac.style.background = "#ffffff";
+                btnPrac.style.color = "var(--gray-700)";
+                btnPrac.style.borderColor = "var(--gray-300)";
+                btnPrac.innerHTML = "🔬 Switch to Practical Attendance";
+
+                const lecId = document.getElementById("lectureSelect").value;
+                loadPracticals(lecId || 1);
+            }
+
+            loadSessionAttendance();
+        }
+
+        // 0. Load logged in Teacher Profile
+        async function loadTeacherProfile() {
+            try {
+                const res = await fetch("/api/teacher-profile");
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+                const data = await res.json();
+                if (data.logged_in && data.full_name) {
+                    document.getElementById("navTeacherName").textContent = data.full_name;
+                    if (data.full_name !== "Faculty Teacher") {
+                        document.getElementById("teacherNameInput").value = data.full_name;
+                        document.getElementById("practicalTeacherNameInput").value = data.full_name;
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading teacher profile:", err);
+            }
+        }
+
+        // 1. Initialize Date & Live Clock
+        function initDateTime() {
+            const dateInput = document.getElementById("attendanceDate");
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            document.getElementById("liveTime").value = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        }
+
+        // 2. Fetch all enrolled students
+        async function loadStudents() {
+            try {
+                const res = await fetch("/students");
+                allStudents = await res.json();
+                updateStats();
+            } catch (err) {
+                console.error("Error loading students:", err);
+            }
+        }
+
+        // 3. Load Subjects from Database
+        async function loadSubjects() {
+            const subjectSelect = document.getElementById("subjectSelect");
+            const practicalSubjectSelect = document.getElementById("practicalSubjectSelect");
+            try {
+                const res = await fetch("/subjects");
+                const subjects = await res.json();
+
+                subjectSelect.innerHTML = "";
+                practicalSubjectSelect.innerHTML = "";
+
+                subjects.forEach(sub => {
+                    const opt1 = document.createElement("option");
+                    opt1.value = sub.id;
+                    opt1.textContent = sub.subject_name;
+                    subjectSelect.appendChild(opt1);
+
+                    const opt2 = document.createElement("option");
+                    opt2.value = sub.id;
+                    opt2.textContent = sub.subject_name;
+                    practicalSubjectSelect.appendChild(opt2);
+                });
+
+                if (subjects.length > 0) {
+                    handleSubjectChange();
+                    handlePracticalSubjectChange();
+                }
+            } catch (err) {
+                console.error("Error loading subjects:", err);
+                showAlert("Unable to load subjects from database.", "danger");
+            }
+        }
+
+        // 4. Handle Lecture Subject Selection
+        async function handleSubjectChange() {
+            const subjectSelect = document.getElementById("subjectSelect");
+            const lectureSelect = document.getElementById("lectureSelect");
+            const subjectId = subjectSelect.value;
+            const subText = subjectSelect.options[subjectSelect.selectedIndex]?.textContent || "";
+
+            if (!subjectId) return;
+
+            // Auto set default teacher name based on subject
+            if (subjectFacultyMap[subText]) {
+                document.getElementById("teacherNameInput").value = subjectFacultyMap[subText];
+            }
+
+            lectureSelect.innerHTML = '<option value="">Calculating lectures...</option>';
+            try {
+                const res = await fetch(`/lectures/${subjectId}`);
+                const data = await res.json();
+
+                const lectures = data.lectures || [];
+                const conductedCount = data.conducted_count || 0;
+                const totalLec = data.total_lectures || lectures.length;
+                const recommendedId = data.recommended_lecture_id;
+
+                document.getElementById("conductedCount").textContent = conductedCount;
+                document.getElementById("totalLecCount").textContent = totalLec;
+                document.getElementById("subjectStats").textContent = `${conductedCount}/${totalLec} Done`;
+
+                lectureSelect.innerHTML = "";
+                lectures.forEach(lec => {
+                    const opt = document.createElement("option");
+                    opt.value = lec.id;
+                    opt.textContent = `${lec.lecture_name} ${lec.conducted ? '✓ (Done)' : ''}`;
+                    if (lec.id === recommendedId) {
+                        opt.selected = true;
+                    }
+                    lectureSelect.appendChild(opt);
+                });
+
+                if (currentSessionType === "Lecture") {
+                    loadSessionAttendance();
+                    loadPracticals(lectureSelect.value || 1);
+                }
+
+            } catch (err) {
+                console.error("Error loading lectures:", err);
+                showAlert("Unable to calculate lectures for subject.", "danger");
+            }
+        }
+
+        // 4B. Handle Practical Subject Selection (Independent Practical Box)
+        async function handlePracticalSubjectChange() {
+            const practicalSubjectSelect = document.getElementById("practicalSubjectSelect");
+            const practicalSelect = document.getElementById("practicalSelect");
+            const subjectId = practicalSubjectSelect.value;
+            const subText = practicalSubjectSelect.options[practicalSubjectSelect.selectedIndex]?.textContent || "";
+
+            if (!subjectId) return;
+
+            // Auto set default teacher name for practical
+            if (subjectFacultyMap[subText]) {
+                document.getElementById("practicalTeacherNameInput").value = subjectFacultyMap[subText];
+            }
+
+            practicalSelect.innerHTML = '<option value="">Calculating practicals...</option>';
+            try {
+                const res = await fetch(`/practicals/${subjectId}`);
+                const data = await res.json();
+
+                const practicals = data.practicals || [];
+                const conductedCount = data.conducted_count || 0;
+                const totalPrac = data.total_practicals || practicals.length;
+                const recommendedId = data.recommended_practical_id;
+
+                document.getElementById("practicalConductedCount").textContent = conductedCount;
+                document.getElementById("practicalTotalCount").textContent = totalPrac;
+                document.getElementById("practicalSubjectStats").textContent = `${conductedCount}/${totalPrac} Done`;
+
+                window._currentPracticals = practicals;
+                practicalSelect.innerHTML = "";
+                practicals.forEach(p => {
+                    const opt = document.createElement("option");
+                    opt.value = p.id;
+                    opt.textContent = `${p.practical_name} (Batch ${p.batch_name}) ${p.conducted ? '✓ (Done)' : ''}`;
+                    if (p.id === recommendedId) {
+                        opt.selected = true;
+                        if (p.teacher_name) document.getElementById("practicalTeacherNameInput").value = p.teacher_name;
+                        if (p.batch_name) document.getElementById("batchSelect").value = p.batch_name;
+                    }
+                    practicalSelect.appendChild(opt);
+                });
+
+                if (currentSessionType === "Practical") {
+                    loadSessionAttendance();
+                    loadPracticals(practicalSelect.value || 1);
+                }
+
+            } catch (err) {
+                console.error("Error loading practicals:", err);
+                showAlert("Unable to calculate practicals for subject.", "danger");
+            }
+        }
+
+        function handleLectureChange() {
+            activateSessionMode('Lecture');
+            const lectureId = document.getElementById("lectureSelect").value;
+            loadSessionAttendance();
+            loadPracticals(lectureId);
+        }
+
+        function handlePracticalChange() {
+            activateSessionMode('Practical');
+            const practicalId = document.getElementById("practicalSelect").value;
+            if (window._currentPracticals) {
+                const found = window._currentPracticals.find(p => String(p.id) === String(practicalId));
+                if (found) {
+                    if (found.teacher_name) document.getElementById("practicalTeacherNameInput").value = found.teacher_name;
+                    if (found.batch_name) document.getElementById("batchSelect").value = found.batch_name;
+                }
+            }
+            loadSessionAttendance();
+            loadPracticals(practicalId);
+        }
+
+        // --- Practical Section Handlers ---
+        function togglePracticalForm() {
+            const formContainer = document.getElementById("practicalFormContainer");
+            const isHidden = formContainer.style.display === "none" || formContainer.style.display === "";
+            formContainer.style.display = isHidden ? "block" : "none";
+            if (isHidden) {
+                document.getElementById("practicalTitle").focus();
+            }
+        }
+
+        async function loadPracticals(activeId) {
+            const listEl = document.getElementById("practicalList");
+            if (!activeId) {
+                listEl.innerHTML = '<div class="no-practicals">Select a lecture/practical to view linked exercises.</div>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/lectures/${activeId}/practicals`);
+                const data = await res.json();
+
+                if (data.success && data.practicals && data.practicals.length > 0) {
+                    listEl.innerHTML = "";
+                    data.practicals.forEach(p => {
+                        const item = document.createElement("div");
+                        item.className = "practical-item";
+
+                        let codeHtml = "";
+                        if (p.code_snippet) {
+                            const escapedCode = escapeHtml(p.code_snippet);
+                            const encodedForCopy = encodeURIComponent(p.code_snippet);
+                            codeHtml = `
+                                <div class="code-container">
+                                    <button type="button" class="copy-code-btn" onclick="copyPracticalCode(this, '${encodedForCopy}')">📋 Copy</button>
+                                    <pre><code>${escapedCode}</code></pre>
+                                </div>
+                            `;
+                        }
+
+                        item.innerHTML = `
+                            <div class="practical-item-title">
+                                <span>🧪 ${escapeHtml(p.title)}</span>
+                                <span class="practical-time-tag">${escapeHtml(p.created_at || '')}</span>
+                            </div>
+                            ${p.description ? `<div class="practical-item-desc">${escapeHtml(p.description)}</div>` : ''}
+                            ${codeHtml}
+                        `;
+                        listEl.appendChild(item);
+                    });
+                } else {
+                    listEl.innerHTML = '<div class="no-practicals">No practical exercises linked yet. Click <strong>+ Add Practical</strong> to create one!</div>';
+                }
+            } catch (err) {
+                console.error("Error loading practicals:", err);
+                listEl.innerHTML = '<div class="no-practicals" style="color: var(--danger);">Failed to load practical exercises.</div>';
+            }
+        }
+
+        async function submitPractical(e) {
+            e.preventDefault();
+            const activeId = currentSessionType === "Practical"
+                ? document.getElementById("practicalSelect").value
+                : document.getElementById("lectureSelect").value;
+            const title = document.getElementById("practicalTitle").value.trim();
+            const description = document.getElementById("practicalDesc").value.trim();
+            const code_snippet = document.getElementById("practicalCode").value.trim();
+            const saveBtn = document.getElementById("savePracticalBtn");
+
+            if (!activeId) {
+                showAlert("Please select a session before adding practicals.", "warning");
+                return;
+            }
+
+            if (!title) {
+                showAlert("Please enter a practical title.", "warning");
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span>⏳ Saving...</span>';
+
+            try {
+                const res = await fetch("/api/practicals", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        lecture_id: parseInt(activeId),
+                        title,
+                        description,
+                        code_snippet
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    showAlert(`✅ Created practical: "${title}"`, "success");
+                    document.getElementById("addPracticalForm").reset();
+                    togglePracticalForm();
+                    loadPracticals(activeId);
+                } else {
+                    showAlert(data.message || "Failed to create practical.", "danger");
+                }
+            } catch (err) {
+                console.error("Error creating practical:", err);
+                showAlert("Network error creating practical.", "danger");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '💾 Save Practical';
+            }
+        }
+
+        function copyPracticalCode(btn, encodedCode) {
+            const code = decodeURIComponent(encodedCode);
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = "✅ Copied!";
+                btn.style.background = "#16a34a";
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = "";
+                }, 2000);
+            }).catch(err => {
+                console.error("Clipboard copy error:", err);
+            });
+        }
+
+        // 5. Check if attendance was already submitted for this session
+        async function loadSessionAttendance() {
+            const subjectId = currentSessionType === "Practical"
+                ? document.getElementById("practicalSubjectSelect").value
+                : document.getElementById("subjectSelect").value;
+            const lectureId = document.getElementById("lectureSelect").value;
+            const practicalId = document.getElementById("practicalSelect").value;
+            const date = document.getElementById("attendanceDate").value;
+
+            if (!subjectId || !date) return;
+
+            try {
+                const url = currentSessionType === "Practical"
+                    ? `/api/session-attendance?subject_id=${subjectId}&practical_id=${practicalId}&attendance_date=${date}&session_type=Practical`
+                    : `/api/session-attendance?subject_id=${subjectId}&lecture_id=${lectureId}&attendance_date=${date}&session_type=Lecture`;
+
+                const res = await fetch(url);
+                const records = await res.json();
+
+                const statusBadge = document.getElementById("sessionStatusBadge");
+
+                if (records && records.length > 0) {
+                    statusBadge.textContent = "Saved in PostgreSQL";
+                    statusBadge.style.background = "#dcfce7";
+                    statusBadge.style.color = "#15803d";
+                    renderPreviewTable(records);
+
+                    // Check for absentees and load WhatsApp alerts if any
+                    const absents = records.filter(r => r.status === "Absent");
+                    if (absents.length > 0) {
+                        generateWhatsAppAlerts();
+                    } else {
+                        document.getElementById("whatsappPanel").style.display = "none";
+                    }
+                } else {
+                    statusBadge.textContent = "Ready to Mark";
+                    statusBadge.style.background = "#eff6ff";
+                    statusBadge.style.color = "#1e40af";
+                    document.getElementById("whatsappPanel").style.display = "none";
+                    document.getElementById("previewTableBody").innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--gray-500); padding: 24px;">
+                                Enter absent roll numbers and click <strong>Submit Attendance</strong> to save in database.
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (err) {
+                console.error("Error checking session attendance:", err);
+            }
+        }
+
+        // 6. Add Absent Roll Numbers
+        function handleAddAbsent(event) {
+            event.preventDefault();
+            const input = document.getElementById("absentInput");
+            const rawVal = input.value.trim();
+
+            if (!rawVal) return;
+
+            const parts = rawVal.split(/[\s,]+/);
+            parts.forEach(p => {
+                const roll = p.trim();
+                if (roll) {
+                    absentRollNumbers.add(roll);
+                }
+            });
+
+            input.value = "";
+            renderAbsentTags();
+            updateStats();
+            input.focus();
+        }
+
+        function removeAbsent(roll) {
+            absentRollNumbers.delete(String(roll));
+            renderAbsentTags();
+            updateStats();
+        }
+
+        function renderAbsentTags() {
+            const container = document.getElementById("absentTagsContainer");
+            const countEl = document.getElementById("absentTagCount");
+
+            countEl.textContent = `${absentRollNumbers.size} absent`;
+
+            if (absentRollNumbers.size === 0) {
+                container.innerHTML = '<span class="empty-tag-msg">No absent roll numbers added yet. (All students will be marked Present)</span>';
+                return;
+            }
+
+            container.innerHTML = "";
+            const sorted = Array.from(absentRollNumbers).sort((a, b) => {
+                const numA = parseInt(a);
+                const numB = parseInt(b);
+                if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+                return a.localeCompare(b);
+            });
+
+            sorted.forEach(roll => {
+                const tag = document.createElement("span");
+                tag.className = "absent-tag";
+                tag.innerHTML = `
+                    <span>Roll ${escapeHtml(roll)}</span>
+                    <button type="button" onclick="removeAbsent('${escapeHtml(roll)}')" title="Remove from absent list">&times;</button>
+                `;
+                container.appendChild(tag);
+            });
+        }
+
+        function updateStats() {
+            const total = allStudents.length || 68;
+            const absentCount = absentRollNumbers.size;
+            const presentCount = Math.max(0, total - absentCount);
+
+            document.getElementById("statEnrolled").textContent = total;
+            document.getElementById("statAbsentCount").textContent = absentCount;
+            document.getElementById("statPresentCount").textContent = presentCount;
+        }
+
+        // 7. Submit to Database (Auto-Mark Remaining as Present)
+        async function submitAttendance() {
+            const isPractical = currentSessionType === "Practical";
+            const subjectId = isPractical
+                ? document.getElementById("practicalSubjectSelect").value
+                : document.getElementById("subjectSelect").value;
+            const lectureId = document.getElementById("lectureSelect").value;
+            const practicalId = document.getElementById("practicalSelect").value;
+            const teacherName = isPractical
+                ? document.getElementById("practicalTeacherNameInput").value.trim() || "Prof. Faculty"
+                : document.getElementById("teacherNameInput").value.trim() || "Prof. Faculty";
+            const attendanceDate = document.getElementById("attendanceDate").value;
+            const submitBtn = document.getElementById("submitBtn");
+
+            if (!subjectId || !attendanceDate) {
+                showAlert("Please select Subject and Date.", "warning");
+                return;
+            }
+
+            if (isPractical && !practicalId) {
+                showAlert("Please select a Practical Lab Experiment.", "warning");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>⏳ Saving attendance to database...</span>';
+
+            const payload = {
+                subject_id: parseInt(subjectId),
+                session_type: currentSessionType,
+                lecture_id: lectureId ? parseInt(lectureId) : null,
+                practical_id: practicalId ? parseInt(practicalId) : null,
+                teacher_name: teacherName,
+                attendance_date: attendanceDate,
+                absent_roll_nos: Array.from(absentRollNumbers)
+            };
+
+            try {
+                const res = await fetch("/api/submit-absentees", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    showAlert(data.message, "success");
+
+                    const combined = [];
+                    (data.absent_students || []).forEach(s => combined.push(s));
+                    (data.present_students || []).forEach(s => combined.push(s));
+
+                    combined.sort((a, b) => {
+                        const numA = parseInt(a.roll_no);
+                        const numB = parseInt(b.roll_no);
+                        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+                        return String(a.roll_no).localeCompare(String(b.roll_no));
+                    });
+
+                    renderPreviewTable(combined);
+
+                    const statusBadge = document.getElementById("sessionStatusBadge");
+                    statusBadge.textContent = "Saved in PostgreSQL";
+                    statusBadge.style.background = "#dcfce7";
+                    statusBadge.style.color = "#15803d";
+
+                    // Trigger WhatsApp Alerts Generator for absent students
+                    if (data.absent_count > 0) {
+                        generateWhatsAppAlerts();
+                    } else {
+                        document.getElementById("whatsappPanel").style.display = "none";
+                    }
+
+                } else {
+                    showAlert(data.message || "Failed to save attendance.", "danger");
+                }
+
+            } catch (err) {
+                console.error("Submission error:", err);
+                showAlert("Network error saving attendance.", "danger");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>💾 Submit Attendance to PostgreSQL</span>';
+            }
+        }
+
+        // 8. Generate WhatsApp Alerts for Absentees
+        async function generateWhatsAppAlerts() {
+            const isPractical = currentSessionType === "Practical";
+            const subjectId = isPractical
+                ? document.getElementById("practicalSubjectSelect").value
+                : document.getElementById("subjectSelect").value;
+            const lectureId = document.getElementById("lectureSelect").value;
+            const practicalId = document.getElementById("practicalSelect").value;
+            const teacherName = isPractical
+                ? document.getElementById("practicalTeacherNameInput").value.trim() || "Prof. Faculty"
+                : document.getElementById("teacherNameInput").value.trim() || "Prof. Faculty";
+            const attendanceDate = document.getElementById("attendanceDate").value;
+            const liveTime = document.getElementById("liveTime").value;
+            const waPanel = document.getElementById("whatsappPanel");
+            const listEl = document.getElementById("waStudentsList");
+
+            try {
+                const res = await fetch("/api/send-whatsapp-alerts", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        subject_id: parseInt(subjectId),
+                        session_type: currentSessionType,
+                        lecture_id: lectureId ? parseInt(lectureId) : null,
+                        practical_id: practicalId ? parseInt(practicalId) : null,
+                        teacher_name: teacherName,
+                        attendance_date: attendanceDate,
+                        lecture_time: liveTime
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success && data.alerts && data.alerts.length > 0) {
+                    currentAlerts = data.alerts;
+                    waPanel.style.display = "block";
+
+                    listEl.innerHTML = "";
+                    currentAlerts.forEach(alert => {
+                        const div = document.createElement("div");
+                        div.className = "wa-item";
+                        div.innerHTML = `
+                            <div class="wa-student-meta">
+                                <span class="absent-tag" style="padding: 4px 10px; font-size: 12px;">Roll ${escapeHtml(alert.roll_no)}</span>
+                                <div>
+                                    <strong>${escapeHtml(alert.student_name)}</strong>
+                                    <div style="font-size: 11px; color: var(--gray-500);">Parent: ${escapeHtml(alert.parent_phone)}</div>
+                                </div>
+                            </div>
+                            <a href="${alert.whatsapp_url}" target="_blank" class="wa-btn-single">
+                                <span>💬 WhatsApp Parent</span>
+                            </a>
+                        `;
+                        listEl.appendChild(div);
+                    });
+
+                    waPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    waPanel.style.display = "none";
+                }
+            } catch (err) {
+                console.error("Error generating WhatsApp alerts:", err);
+            }
+        }
+
+        // 9. Send All WhatsApp Alerts at once (1-Click Batch)
+        async function sendAllWhatsAppAlerts() {
+            if (!currentAlerts || currentAlerts.length === 0) return;
+
+            const isPractical = currentSessionType === "Practical";
+            const subjectId = isPractical
+                ? document.getElementById("practicalSubjectSelect").value
+                : document.getElementById("subjectSelect").value;
+            const lectureId = document.getElementById("lectureSelect").value;
+            const practicalId = document.getElementById("practicalSelect").value;
+            const teacherName = isPractical
+                ? document.getElementById("practicalTeacherNameInput").value.trim() || "Prof. Faculty"
+                : document.getElementById("teacherNameInput").value.trim() || "Prof. Faculty";
+            const attendanceDate = document.getElementById("attendanceDate").value;
+            const liveTime = document.getElementById("liveTime").value;
+            const sendBtn = document.querySelector(".wa-send-all-btn");
+
+            const originalBtnHtml = sendBtn.innerHTML;
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span>⏳ Sending to all parents...</span>';
+
+            try {
+                // Call backend batch dispatcher
+                const res = await fetch("/api/batch-send-whatsapp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        subject_id: parseInt(subjectId),
+                        session_type: currentSessionType,
+                        lecture_id: lectureId ? parseInt(lectureId) : null,
+                        practical_id: practicalId ? parseInt(practicalId) : null,
+                        teacher_name: teacherName,
+                        attendance_date: attendanceDate,
+                        lecture_time: liveTime
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showAlert(`🚀 Successfully sent WhatsApp alerts to all ${currentAlerts.length} absent parents!`, "success");
+
+                    // Also automatically trigger open/dispatch for any active web sessions
+                    currentAlerts.forEach((alert, idx) => {
+                        setTimeout(() => {
+                            window.open(alert.whatsapp_url, '_blank');
+                        }, idx * 700);
+                    });
+
+                    // Update UI status tags
+                    document.querySelectorAll(".wa-item").forEach(item => {
+                        const btn = item.querySelector(".wa-btn-single");
+                        if (btn) {
+                            btn.style.background = "#15803d";
+                            btn.innerHTML = "<span>✅ Sent</span>";
+                        }
+                    });
+
+                } else {
+                    showAlert(data.message || "Could not complete batch sending.", "danger");
+                }
+
+            } catch (err) {
+                console.error("Batch send error:", err);
+                showAlert("Network error during batch WhatsApp sending.", "danger");
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<span>🚀 Sent All WhatsApp Alerts ✅</span>';
+            }
+        }
+
+        // Render Table Preview
+        function renderPreviewTable(records) {
+            const tbody = document.getElementById("previewTableBody");
+            if (!records || records.length === 0) return;
+
+            tbody.innerHTML = "";
+            records.forEach(r => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(r.roll_no)}</strong></td>
+                    <td>${escapeHtml(r.student_name)}</td>
+                    <td><span style="color: var(--gray-500); font-family: monospace; font-size: 12px;">${escapeHtml(r.parent_phone || '919800000000')}</span></td>
+                    <td style="text-align: center;">
+                        <span class="status-pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 10. Notify Monthly Defaulters (< 75%) via Nodemailer / SMTP
+        async function notifyDefaulters() {
+            const month = parseInt(document.getElementById("defaulterMonth").value);
+            const year = parseInt(document.getElementById("defaulterYear").value);
+            const btn = document.getElementById("btnNotifyDefaulters");
+            const resultsBox = document.getElementById("defaultersResultsBox");
+            const summaryText = document.getElementById("defaultersSummaryText");
+            const listContainer = document.getElementById("defaultersListContainer");
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳ Querying Database & Sending Warning Emails...</span>';
+
+            try {
+                const res = await fetch("/api/attendance/notify-defaulters", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ month, year })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    showAlert(`✅ ${data.message}`, "success");
+                    resultsBox.style.display = "block";
+                    summaryText.textContent = `📋 Found ${data.count} Low Attendance Defaulter Records (< 75%):`;
+
+                    if (data.defaulters && data.defaulters.length > 0) {
+                        listContainer.innerHTML = "";
+                        data.defaulters.forEach(d => {
+                            const item = document.createElement("div");
+                            item.style.padding = "6px 0";
+                            item.style.borderBottom = "1px solid #fee2e2";
+                            item.style.display = "flex";
+                            item.style.justifyContent = "space-between";
+                            item.style.alignItems = "center";
+                            item.innerHTML = `
+                                <div>
+                                    <strong>Roll ${escapeHtml(d.roll_no)}: ${escapeHtml(d.student_name)}</strong>
+                                    <div style="color: #64748b; font-size: 11px;">Subject: ${escapeHtml(d.subject_name)} &bull; Attended: ${escapeHtml(d.attended_lectures)}/${escapeHtml(d.total_lectures)}</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="font-weight: 700; color: #dc2626; font-size: 13px;">${escapeHtml(d.attendance_percentage || d.percentage)}%</span>
+                                    <div style="font-size: 10px; color: #16a34a;">${escapeHtml(d.status)}</div>
+                                </div>
+                            `;
+                            listContainer.appendChild(item);
+                        });
+                    } else {
+                        listContainer.innerHTML = '<div style="color: #16a34a; padding: 6px 0;">🎉 Great news! All students have 75% or higher attendance for this month.</div>';
+                    }
+                } else {
+                    showAlert(data.message || "Failed to notify defaulters.", "danger");
+                }
+            } catch (err) {
+                console.error("Error notifying defaulters:", err);
+                showAlert("Network error processing defaulter notifications.", "danger");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>🚨 Dispatch Low Attendance Warnings (< 75%)</span>';
+            }
+        }
+
+        // Alerts helper
+        function showAlert(msg, type = "success") {
+            const box = document.getElementById("alertBox");
+            const txt = document.getElementById("alertMessage");
+            const icon = document.getElementById("alertIcon");
+
+            box.className = `alert-box ${type}`;
+            txt.textContent = msg;
+
+            if (type === "success") icon.textContent = "✅";
+            else if (type === "warning") icon.textContent = "⚠️";
+            else icon.textContent = "❌";
+
+            box.style.display = "flex";
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideAlert() {
+            document.getElementById("alertBox").style.display = "none";
+        }
+
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return str;
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+
+</html>

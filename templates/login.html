@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Portal Login - Live Attendance System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-hover: #1d4ed8;
+            --accent: #2563eb;
+            --dark: #0f172a;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-500: #64748b;
+            --gray-700: #334155;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --danger-border: #fecaca;
+            --radius: 12px;
+            --shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e3a8a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: var(--dark);
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            padding: 32px 28px 24px;
+            text-align: center;
+            color: white;
+        }
+
+        .header-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(6px);
+        }
+
+        .login-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .login-header p {
+            font-size: 13px;
+            color: #bfdbfe;
+            margin-top: 4px;
+        }
+
+        .login-body {
+            padding: 28px;
+        }
+
+        .alert-error {
+            display: none;
+            background: var(--danger-light);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--dark);
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .toggle-pwd {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray-500);
+            font-size: 16px;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1d4ed8 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        .login-btn:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .portal-info {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--gray-200);
+            font-size: 12px;
+            color: var(--gray-500);
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .credentials-hint {
+            background: #f8fafc;
+            border: 1px dashed var(--gray-300);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #334155;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="login-header">
+            <div class="header-icon">🔒</div>
+            <h1>Teacher Portal</h1>
+            <p>Authorized Faculty Login Required</p>
+        </div>
+
+        <div class="login-body">
+            <div id="errorAlert" class="alert-error">
+                Invalid Username or Password. Please try again.
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Teacher User ID / Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter teacher username" required autofocus autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" class="form-control" placeholder="Enter private password" required autocomplete="current-password">
+                        <button type="button" class="toggle-pwd" onclick="togglePasswordVisibility()" title="Show/Hide Password">👁️</button>
+                    </div>
+                </div>
+
+                <button type="submit" id="loginBtn" class="login-btn">
+                    <span>🔓 Secure Sign In</span>
+                </button>
+            </form>
+
+            <div class="portal-info">
+                <p>🔒 <strong>Private Teacher Access Only</strong><br>Students are restricted from entering this portal.</p>
+                <div class="credentials-hint">
+                    <strong>Default Credentials:</strong><br>
+                    User ID: <code>teacher</code> &bull; Password: <code>teacher@123</code><br>
+                    Admin ID: <code>admin</code> &bull; Password: <code>admin@123</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            const pwd = document.getElementById("password");
+            pwd.type = pwd.type === "password" ? "text" : "password";
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const errorAlert = document.getElementById("errorAlert");
+            const loginBtn = document.getElementById("loginBtn");
+
+            if (!username || !password) return;
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span>⏳ Verifying credentials...</span>';
+            errorAlert.style.display = "none";
+
+            try {
+                const res = await fetch("/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    // Redirect to teacher attendance dashboard
+                    window.location.href = data.redirect || "/attendance";
+                } else {
+                    errorAlert.textContent = data.message || "Invalid Username or Password.";
+                    errorAlert.style.display = "block";
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<span>🔓 Secure Sign In</span>';
+                }
+            } catch (err) {
+                console.error("Login error:", err);
+                errorAlert.textContent = "Network error. Please try again.";
+                errorAlert.style.display = "block";
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<span>🔓 Secure Sign In</span>';
+            }
+        }
+    </script>
+</body>
+</html>
